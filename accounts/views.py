@@ -155,7 +155,13 @@ def dashboard(request):
     orders = Order.objects.order_by('-created_at').filter(user_id=request.user.id, is_ordered=True)
     orders_count = orders.count()
 
-    userprofile = UserProfile.objects.get(user_id=request.user.id)
+    # Ensure a UserProfile exists for the current user; create a default one if missing
+    userprofile, created = UserProfile.objects.get_or_create(
+        user_id=request.user.id,
+        defaults={
+            'profile_picture': 'default/default-user.png'
+        }
+    )
     context = {
         'orders_count': orders_count,
         'userprofile': userprofile,
